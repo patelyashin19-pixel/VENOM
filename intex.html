@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Avengers Secret Wars Countdown</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- Orbitron font for MCU-futuristic style -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500&display=swap" rel="stylesheet">
+
+<style>
+html, body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: black;
+  position: relative;
+}
+
+body {
+  background: url("https://i.ibb.co/39F95CBC/images.jpg") center/cover no-repeat;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+}
+
+/* Countdown text */
+.countdown {
+  margin-bottom: 9vh;
+  font-family: 'Orbitron', sans-serif;
+  font-size: 2.3rem;
+  letter-spacing: 4px;
+  font-weight: 500;
+
+  /* Gradient text */
+  background: linear-gradient(90deg, #ffffff, #00ff99);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+
+  /* Glow effect */
+  text-shadow:
+    0 0 6px rgba(0,255,150,0.6),
+    0 0 14px rgba(0,200,100,0.45),
+    0 0 24px rgba(0,140,90,0.3);
+}
+
+/* Energy streaks */
+.particle {
+  position: absolute;
+  width: 2px;
+  height: 10px;
+  background: linear-gradient(180deg, rgba(0,255,150,0.7), rgba(255,255,255,0));
+  top: 100%;
+  animation: rise 4s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes rise {
+  0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+  100% { transform: translateY(-120vh) rotate(30deg); opacity: 0; }
+}
+
+audio {
+  display: none;
+}
+
+@media (max-width: 480px) {
+  .countdown {
+    font-size: 1.8rem;
+    letter-spacing: 3px;
+  }
+}
+</style>
+</head>
+
+<body onclick="enableSound()">
+
+<div class="countdown" id="timer">
+  00 MONTH : 00 DAYS : 00 HOURS : 00 MIN : 00 SEC
+</div>
+
+<audio id="tick" src="tick.mp3" preload="auto"></audio>
+
+<script>
+// Countdown
+const targetDate = new Date("December 17, 2027 00:00:00").getTime();
+let soundEnabled = false;
+
+function enableSound() {
+  soundEnabled = true;
+}
+
+// Generate energy streak particles
+function createParticles() {
+  for(let i=0; i<30; i++){
+    const p = document.createElement("div");
+    p.classList.add("particle");
+    p.style.left = Math.random()*100 + "vw";
+    p.style.animationDuration = (2+Math.random()*3) + "s";
+    p.style.width = (1+Math.random()*2) + "px";
+    p.style.height = (5+Math.random()*10) + "px";
+    document.body.appendChild(p);
+    setTimeout(()=>p.remove(), 4000);
+  }
+}
+setInterval(createParticles, 300);
+
+// Countdown logic
+function updateCountdown() {
+  const now = new Date().getTime();
+  let diff = targetDate - now;
+  if(diff < 0) diff = 0;
+
+  const months = Math.floor(diff / (1000*60*60*24*30.44));
+  diff -= months * 1000*60*60*24*30.44;
+
+  const days = Math.floor(diff / (1000*60*60*24));
+  diff -= days * 1000*60*60*24;
+
+  const hours = Math.floor(diff / (1000*60*60));
+  diff -= hours * 1000*60*60;
+
+  const minutes = Math.floor(diff / (1000*60));
+  diff -= minutes * 1000*60;
+
+  const seconds = Math.floor(diff / 1000);
+
+  document.getElementById("timer").textContent =
+    `${String(months).padStart(2,"0")} MONTH : ${String(days).padStart(2,"0")} DAYS : ${String(hours).padStart(2,"0")} HOURS : ${String(minutes).padStart(2,"0")} MIN : ${String(seconds).padStart(2,"0")} SEC`;
+
+  if(soundEnabled) {
+    const tick = document.getElementById("tick");
+    tick.currentTime = 0;
+    tick.play();
+  }
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+</script>
+
+</body>
+</html>
